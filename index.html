@@ -5,16 +5,29 @@
 <title>数字华容道 · Dpxx</title>
 <link rel="stylesheet" href="style.css">
 <style>
+[hidden]{display:none!important}
 main{padding:6vh 0}h2{font-size:34px}
 .grid{align-items:center;gap:5vw}
-#board{display:grid;position:relative;aspect-ratio:1;background:#dae4fe;border-radius:5%;width:min(100%,440px);margin:auto}
-#board button{position:absolute;background:white;color:var(--blue);font:bold 2rem Arial;padding:0;border-radius:12%;box-shadow:0 4px #b3c6f6;transition:transform .26s}
-#board button:hover{background:#f2f6ff}
-input{padding:14px;border:1px solid #c7ccda;width:100%;font:inherit;border-radius:8px;margin:12px 0}
+#board{display:grid;position:relative;aspect-ratio:1;background:#e7ebf3;border-radius:5%;width:min(100%,440px);margin:auto}
+#board button{position:absolute;background:var(--face);color:var(--digit);font:bold 2rem Arial;padding:0;border-radius:12%;box-shadow:0 4px var(--edge);transition:transform .26s}
+#board button:hover{filter:brightness(1.07)}
+#numbers{padding:14px;border:1px solid #c7ccda;width:100%;font:inherit;border-radius:8px;margin:12px 0}
 button{padding:12px 16px;margin-bottom:5px}
 button.secondary,button[aria-pressed=false]{background:#e8edfa;color:#2547ad}
 button:disabled{opacity:.5;cursor:default}
 output{display:block;margin:12px 0;overflow-wrap:anywhere;line-height:1.8}
+
+/* Target layer and side, independent of current tile position. */
+[data-layer="0"]{--light:#cbd2de;--dark:#485568;--text:#1f2c40}
+[data-layer="1"]{--light:#8ce6bc;--dark:#087650;--text:#07452e}
+[data-layer="2"]{--light:#9fcaff;--dark:#2155c4;--text:#103775}
+#board button{--face:var(--light);--digit:var(--text);--edge:var(--dark)}
+#board button.column{--face:var(--dark);--digit:white;--edge:var(--text)}
+.hint{font-size:14px;margin:14px 0;text-align:center}
+#mode{margin:0 0 16px;font-size:14px;color:#485568}
+#mode input{accent-color:var(--blue);vertical-align:middle;width:16px;height:16px;margin:0 6px 0 0}
+#cancel{background:#485568}
+@media(prefers-reduced-motion:reduce){#board button{transition:none}}
 </style>
 <body>
 <header><a class="brand" href="../"><i></i>Dpxx</a><nav><a href="../">← 主页</a><a href="https://github.com/Dpxx">GitHub ↗</a></nav></header>
@@ -24,9 +37,11 @@ output{display:block;margin:12px 0;overflow-wrap:anywhere;line-height:1.8}
 <button aria-pressed="false" data-n="4">4 × 4</button>
 <p>点击空格旁的数字移动拼块，或按行输入棋局。用空格或逗号分隔数字，0 代表空格。</p>
 <form><label>初始棋局<input autocomplete="off" id="numbers"></label>
+<div id="mode" hidden><label><input type="checkbox" id="exact">最短解（难局可能需要较长时间）</label></div>
+<button type="button" id="cancel" hidden>取消求解</button>
 <button id="solve">求解并播放</button>
 <button type="button" class="secondary" id="shuffle">打乱</button>
 <button type="button" class="secondary" id="replay" disabled>重播</button>
 <button type="button" class="secondary" id="reset">复位</button></form>
-<output aria-live="polite"></output></div><div id="board"></div></main>
-<script src="game.js"></script></body></html>
+<output aria-live="polite"></output></div><section><div id="board"></div><p class="hint">按目标位置分组 · 浅色为行，深色为列</p></section></main>
+<script src="game.js?v=2"></script></body></html>

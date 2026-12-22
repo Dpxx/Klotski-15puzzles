@@ -3,9 +3,26 @@ const board=$('#board'),input=$('#numbers'),out=$('output')
 let size,start,cells,path,timer,worker
 function stop(){
   clearInterval(timer)
-  worker?.terminate()
+  if ($('#solve').disabled) {
+    worker?.terminate()
+    worker=null
+  }
+  $('#cancel').hidden=true
+  $('#solve').hidden=false
   $('#solve').disabled=false
 }
+function getWorker(){
+  if(!worker){
+    worker=new Worker('solver.js?v=2')
+    worker.onerror=()=>{
+      stop()
+      worker=null
+      out.textContent='求解器加载失败，请刷新页面后重试。'
+    }
+  }
+  return worker
+}
+$('#cancel').onclick=()=>{stop();out.textContent='已取消求解。'}
 function render(){
   cells.forEach((n,i)=>{
     if(!n)return
@@ -13,6 +30,9 @@ function render(){
     if(!tile){
       tile=document.createElement('button')
       tile.textContent=tile.dataset.number=n
+      const row=Math.floor((n-1)/size), col=(n-1)%size
+      tile.dataset.layer=Math.min(row,col)
+      tile.classList.toggle('column',row>col)
       tile.onclick=()=>{
         const j=cells.indexOf(n)
         if(!neighbors(cells.indexOf(0)).includes(j))return
@@ -49,6 +69,8 @@ document.querySelectorAll('[data-n]').forEach(btn=>btn.onclick=()=>{
   size=Number(btn.dataset.n)
   document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b===btn))
   board.replaceChildren();shuffle()
+  $('#mode').hidden=size!==4
+  if(size===4 && location.protocol!=='file:') getWorker().postMessage('prepare')
 })
 $('#shuffle').onclick=shuffle
 $('#reset').onclick=()=>load(start)
@@ -77,14 +99,21 @@ $('form').onsubmit=e=>{
   a.forEach((x,i)=>{if(x)parity+=a.slice(i+1).filter(y=>y&&y<x).length})
   if(parity%2){out.textContent='这个棋局无解，请检查数字顺序。';return}
   out.textContent='正在搜索…';$('#solve').disabled=true
-  worker=new Worker('solver.js')
+  $('#cancel').hidden=false
+  $('#solve').hidden=true
+  if(location.protocol==='file:'){
+    stop()
+    out.textContent='请通过 HTTP 打开页面以使用求解器。'
+    return
+  }
+  getWorker()
   worker.onmessage=({data})=>{
+    $('#solve').disabled=false
     stop();path=data
     if(!path)out.textContent='已达搜索上限，请尝试更简单的棋局。'
     else if(!path.length)out.textContent='已还原。'
     else play()
   }
-  worker.onerror=()=>{stop();out.textContent='求解器加载失败，请通过 HTTP 打开页面并重试。'}
-  worker.postMessage(a)
+  worker.postMessage({board:a,exact:size===4 && $('#exact').checked})
 }
 $('[data-n]').click()
