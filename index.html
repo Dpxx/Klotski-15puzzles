@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数字华容道 · Dpxx</title>
+<link rel="stylesheet" href="style.css">
+<style>
+main{padding:6vh 0}h2{font-size:34px}
+.grid{align-items:center;gap:5vw}
+#board{display:grid;position:relative;aspect-ratio:1;background:#dae4fe;border-radius:5%;width:min(100%,440px);margin:auto}
+#board button{position:absolute;background:white;color:var(--blue);font:bold 2rem Arial;padding:0;border-radius:12%;box-shadow:0 4px #b3c6f6;transition:transform .26s}
+#board button:hover{background:#f2f6ff}
+input{padding:14px;border:1px solid #c7ccda;width:100%;font:inherit;border-radius:8px;margin:12px 0}
+button{padding:12px 16px;margin-bottom:5px}
+button.secondary,button[aria-pressed=false]{background:#e8edfa;color:#2547ad}
+button:disabled{opacity:.5;cursor:default}
+output{display:block;margin:12px 0;overflow-wrap:anywhere;line-height:1.8}
+</style>
+<body>
+<header><a class="brand" href="../"><i></i>Dpxx</a><nav><a href="../">← 主页</a><a href="https://github.com/Dpxx">GitHub ↗</a></nav></header>
+<main class="grid"><div><small>01 / ALGORITHM</small>
+<h2>数字华容道</h2>
+<button aria-pressed="true" data-n="3">3 × 3</button>
+<button aria-pressed="false" data-n="4">4 × 4</button>
+<p>点击空格旁的数字移动拼块，或按行输入棋局。用空格或逗号分隔数字，0 代表空格。</p>
+<form><label>初始棋局<input autocomplete="off" id="numbers"></label>
+<button id="solve">求解并播放</button>
+<button type="button" class="secondary" id="shuffle">打乱</button>
+<button type="button" class="secondary" id="replay" disabled>重播</button>
+<button type="button" class="secondary" id="reset">复位</button></form>
+<output aria-live="polite"></output></div><div id="board"></div></main>
+<script src="game.js"></script></body></html>
