@@ -56,14 +56,10 @@ function load(a){
   $('#replay').disabled=true;out.textContent='';render()
 }
 function shuffle(){
-  cells=Array.from({length:size*size},(_,i)=>(i+1)%(size*size))
-  let prev=-1
-  for(let k=0;k<23;k++){
-    const i=cells.indexOf(0),options=neighbors(i).filter(j=>j!==prev)
-    move(options[Math.floor(Math.random()*options.length)])
-    prev=i
-  }
-  load(cells)
+  const {tiles, light} = drawBoard(size)
+  load(tiles)
+  out.textContent = light ? '轻松打乱 · 从还原状态随机移动了 23 步。'
+    : '随机打乱 · 最短解至少 '+(size*size)+' 步。'
 }
 document.querySelectorAll('[data-n]').forEach(btn=>btn.onclick=()=>{
   size=Number(btn.dataset.n)
@@ -95,9 +91,7 @@ $('form').onsubmit=e=>{
     out.textContent='请将 0 到 '+(n-1)+' 各输入一次。';return
   }
   load(a)
-  let parity=size===4?Math.floor(a.indexOf(0)/4)+1:0
-  a.forEach((x,i)=>{if(x)parity+=a.slice(i+1).filter(y=>y&&y<x).length})
-  if(parity%2){out.textContent='这个棋局无解，请检查数字顺序。';return}
+  if(!isSolvable(a,size)){out.textContent='这个棋局无解，请检查数字顺序。';return}
   out.textContent='正在搜索…';$('#solve').disabled=true
   $('#cancel').hidden=false
   $('#solve').hidden=true
